@@ -1,0 +1,8 @@
+# Islamski Kviz
+
+Kviz aplikacija na bosanskom jeziku sa tajmerom od 10 sekundi po pitanju, automatskim prelaskom, nasumičnim redoslijedom i zvučnim efektima.
+
+## GitHub Pages
+- Glavna aplikacija je u `index.html`.
+- Workflow za automatski deploy je u `.github/workflows/pages.yml`.
+- U repozitoriju: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
