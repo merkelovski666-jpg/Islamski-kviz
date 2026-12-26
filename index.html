@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#071312" />
+  <meta name="theme-color" content="#0d3b29" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Islamski Kviz" />
+  <meta name="apple-mobile-web-app-title" content="Put Islama" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Islamski Kviz</title>
+  <title>Put Islama</title>
   <style>
     :root {
-      --bg1: #071312;
-      --bg2: #0f2926;
-      --glass: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.16);
+      --glass: rgba(7, 19, 18, 0.72);
+      --border: rgba(245, 158, 11, 0.28);
       --text: #f3f7f6;
-      --muted: #b6c7c4;
+      --muted: #c2d1ce;
       --accent: #22c55e;
       --danger: #ef4444;
       --gold: #f59e0b;
@@ -28,7 +30,7 @@
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
+      background: #040c0b url("./qibla-bg.svg") center center / cover no-repeat fixed;
       padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
       display: flex;
       justify-content: center;
@@ -41,9 +43,9 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       margin-top: 8px;
     }
     header {
@@ -53,9 +55,19 @@
       gap: 10px;
       margin-bottom: 16px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.2px; }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(212, 166, 58, 0.75);
+      background: #050505;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .brand { font-weight: 800; font-size: 20px; letter-spacing: 0.3px; color: #fde68a; }
     .subtitle { color: var(--muted); font-size: 13px; }
     .screen { display: none; }
     .screen.active { display: block; }
@@ -65,7 +77,7 @@
       width: 100%;
       padding: 13px 16px;
       border-radius: 14px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.1);
       color: var(--text);
       font-size: 15px;
@@ -74,7 +86,7 @@
     }
     .btn.primary { background: var(--accent); color: #052e16; border: 0; }
     .btn.gold { background: var(--gold); color: #2b1700; border: 0; }
-    .btn.danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+    .btn.danger { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); }
     .btn:disabled { opacity: 0.5; cursor: default; }
     .field { display: grid; gap: 6px; margin-bottom: 12px; }
     label { font-size: 13px; color: var(--muted); }
@@ -82,8 +94,8 @@
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(7, 19, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(4, 12, 11, 0.9);
       color: var(--text);
       font-size: 15px;
     }
@@ -92,31 +104,31 @@
       padding: 6px 11px;
       border-radius: 999px;
       background: rgba(255,255,255,0.1);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255,255,255,0.16);
       font-size: 13px;
     }
-    .timer-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 14px; }
+    .timer-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 14px; }
     .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.1s linear; }
     h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.4; }
     .opt {
       text-align: left;
       padding: 13px 15px;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
       color: var(--text);
       font-size: 15px;
       cursor: pointer;
       width: 100%;
     }
-    .opt.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--accent); }
-    .opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
+    .opt.correct { background: rgba(34, 197, 94, 0.3); border-color: var(--accent); }
+    .opt.wrong { background: rgba(239, 68, 68, 0.3); border-color: var(--danger); }
     .note {
       margin-top: 12px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
       font-size: 14px;
       line-height: 1.45;
     }
@@ -124,8 +136,8 @@
     .item {
       padding: 12px;
       border-radius: 14px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
     }
     .item strong { display: block; margin-bottom: 6px; }
     .item .ans { color: var(--accent); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
@@ -133,11 +145,11 @@
     .stat-card {
       padding: 14px;
       border-radius: 14px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
       text-align: center;
     }
-    .stat-num { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .stat-num { font-size: 24px; font-weight: 800; color: #fde68a; }
     .actions { display: flex; gap: 10px; margin-top: 14px; }
     .hidden { display: none !important; }
     @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -146,17 +158,19 @@
 <body>
   <div class="app">
     <header>
-      <div>
-        <div class="brand">Islamski Kviz</div>
-        <div class="subtitle" id="bankStatus">Učitavanje baze...</div>
+      <div class="brand-wrap">
+        <img src="./logo.svg" alt="Put Islama logo" class="logo-img" />
+        <div>
+          <div class="brand">Put Islama</div>
+          <div class="subtitle" id="bankStatus">Učitavanje baze...</div>
+        </div>
       </div>
       <button class="btn" id="homeBtn" style="width:auto;padding:8px 14px;" type="button">Meni</button>
     </header>
 
-    <!-- GLAVNI MENI -->
     <section id="menuScreen" class="screen active">
-      <h2>Dobro došao</h2>
-      <p class="subtitle" style="margin-top:0;margin-bottom:14px;">Izaberi kategoriju, broj pitanja ili uđi u sekciju za učenje i rezultate.</p>
+      <h2>Dobro došao u Put Islama</h2>
+      <p class="subtitle" style="margin-top:0;margin-bottom:14px;">Izaberi kategoriju, broj pitanja (do 30 po rundi) ili uđi u sekciju za učenje i rezultate.</p>
 
       <div class="field">
         <label for="categorySelect">Kategorija</label>
@@ -166,25 +180,24 @@
       </div>
 
       <div class="field">
-        <label for="roundSizeSelect">Broj pitanja u kvizu (20 sekundi po pitanju)</label>
+        <label for="roundSizeSelect">Broj pitanja u rundi (2 boda po pitanju, maks. 30)</label>
         <select id="roundSizeSelect">
-          <option value="10" selected>10 pitanja</option>
+          <option value="10">10 pitanja</option>
           <option value="20">20 pitanja</option>
-          <option value="30">30 pitanja</option>
+          <option value="30" selected>30 pitanja</option>
         </select>
       </div>
 
       <div class="grid">
         <button class="btn primary" id="startQuizBtn" type="button">Pokreni Kviz</button>
-        <button class="btn gold" id="openLearnBtn" type="button">Učenje o islamu (baza pitanja i odgovora)</button>
+        <button class="btn gold" id="openLearnBtn" type="button">Učenje o islamu (baza 1200 pitanja)</button>
         <button class="btn" id="openResultsBtn" type="button">Rezultati i statistika</button>
       </div>
     </section>
 
-    <!-- KVIZ -->
     <section id="quizScreen" class="screen">
       <div class="badges">
-        <span class="badge" id="qCounter">1 / 10</span>
+        <span class="badge" id="qCounter">1 / 30</span>
         <span class="badge" id="qCat">Kategorija</span>
         <span class="badge" id="scoreBadge">Bodovi: 0</span>
         <span class="badge" id="timerBadge">20.0s</span>
@@ -199,7 +212,6 @@
       </div>
     </section>
 
-    <!-- KRAJ RUNDE -->
     <section id="endScreen" class="screen">
       <h2>Runda završena</h2>
       <div class="grid-2" style="margin-bottom:14px;">
@@ -216,7 +228,6 @@
       </div>
     </section>
 
-    <!-- UČENJE O ISLAMU -->
     <section id="learnScreen" class="screen">
       <h2>Učenje o islamu</h2>
       <div class="field">
@@ -231,7 +242,6 @@
       <div class="list" id="learnList"></div>
     </section>
 
-    <!-- REZULTATI -->
     <section id="resultsScreen" class="screen">
       <h2>Rezultati i statistika</h2>
       <div class="grid-2" style="margin-bottom:14px;">
@@ -247,23 +257,8 @@
 
   <script>
     const QUESTION_TIME = 20;
-    const SEEN_KEY = "ik_seen_ids_v3";
-    const STATS_KEY = "ik_stats_v3";
-
-    const FALLBACK_BANK = [
-      { id: 1, category: "Temelji islama", q: "Koji je prvi stub islama?", opts: ["Zekat", "Šehadet", "Namaz", "Hadž"], ans: 1, explanation: "Šehadet je svjedočenje da nema drugog boga osim Allaha i da je Muhammed Allahov poslanik." },
-      { id: 2, category: "Kur'an", q: "Koliko ima sura u Kur'anu?", opts: ["112", "113", "114", "115"], ans: 2, explanation: "Kur'an sadrži 114 sura, počevši od El-Fatihe do En-Nas." },
-      { id: 3, category: "Kur'an", q: "U kojem mjesecu je počela objava Kur'ana?", opts: ["Šaban", "Ramazan", "Muharrem", "Redžeb"], ans: 1, explanation: "Objava Kur'ana počela je u mjesecu ramazanu, u noći Lejletul-Kadr." },
-      { id: 4, category: "Namaz", q: "Koliko rekata farza ima jacija-namaz?", opts: ["2", "3", "4", "5"], ans: 2, explanation: "Jacija-namaz ima 4 rekata farza." },
-      { id: 5, category: "Sira", q: "Gdje je rođen poslanik Muhammed, a.s.?", opts: ["Medina", "Mekka", "Taif", "Kuds"], ans: 1, explanation: "Poslanik Muhammed, a.s., rođen je u Mekki." },
-      { id: 6, category: "Temelji islama", q: "Koliko ima islamskih šarta?", opts: ["4", "5", "6", "7"], ans: 1, explanation: "Islamskih šarta je 5: šehadet, namaz, post, zekat i hadž." },
-      { id: 7, category: "Temelji islama", q: "Koliko ima imanskih šarta?", opts: ["4", "5", "6", "7"], ans: 2, explanation: "Imanskih šarta ima 6." },
-      { id: 8, category: "Kur'an", q: "Koja je najduža sura u Kur'anu?", opts: ["Ali Imran", "El-Bekare", "En-Nisa", "El-Maide"], ans: 1, explanation: "El-Bekare je najduža sura sa 286 ajeta." },
-      { id: 9, category: "Kur'an", q: "Koja je prva sura u Mushafu?", opts: ["El-Ihlas", "El-Bekare", "El-Fatiha", "El-Felek"], ans: 2, explanation: "El-Fatiha je prva sura kojom počinje Kur'an." },
-      { id: 10, category: "Namaz", q: "Koji je prvi dnevni namaz?", opts: ["Podne", "Sabah", "Ikindija", "Akšam"], ans: 1, explanation: "Sabah-namaz je prvi od pet propisanih dnevnih namaza." },
-      { id: 11, category: "Namaz", q: "Koliko rekata farza ima akšam-namaz?", opts: ["2", "3", "4", "5"], ans: 1, explanation: "Akšam-namaz ima 3 rekata farza." },
-      { id: 12, category: "Sira", q: "U koji grad je izvršena Hidžra?", opts: ["Mekka", "Medina", "Taif", "Damask"], ans: 1, explanation: "Hidžra je preseljenje muslimana iz Mekke u Medinu." }
-    ];
+    const SEEN_KEY = "put_islama_seen_v1";
+    const STATS_KEY = "put_islama_stats_v1";
 
     let bank = [];
     let pool = [];
@@ -345,10 +340,10 @@
         const res = await fetch("./questions.json", { cache: "no-store" });
         if (!res.ok) throw new Error("no json");
         const data = await res.json();
-        const valid = Array.isArray(data) ? data.filter(isValidQuestion) : [];
-        if (valid.length > 0) return valid;
-      } catch {}
-      return FALLBACK_BANK;
+        return Array.isArray(data) ? data.filter(isValidQuestion) : [];
+      } catch {
+        return [];
+      }
     }
 
     function populateCategories() {
@@ -371,11 +366,15 @@
     }
 
     function startQuiz() {
+      if (!bank.length) {
+        alert("Baza pitanja (questions.json) nije učitana.");
+        return;
+      }
       const cat = document.getElementById("categorySelect").value;
-      const requestedSize = Number(document.getElementById("roundSizeSelect").value) || 10;
-      const filtered = cat === "sve"
-        ? bank
-        : bank.filter(x => (x.category || "Opšte") === cat);
+      const rawSize = Number(document.getElementById("roundSizeSelect").value) || 30;
+      const requestedSize = Math.max(1, Math.min(30, rawSize));
+      const basePool = cat === "sve" ? shuffle(bank) : shuffle(bank.filter(x => (x.category || "Opšte") === cat));
+      const filtered = basePool;
 
       if (!filtered.length) {
         alert("Nema pitanja za izabranu kategoriju.");
@@ -384,7 +383,6 @@
 
       const seen = getSeen();
       let unseen = filtered.filter(x => !seen.has(x.id));
-
       if (unseen.length < Math.min(requestedSize, filtered.length)) {
         filtered.forEach(item => seen.delete(item.id));
         saveSeen(seen);
@@ -392,14 +390,6 @@
       }
 
       pool = shuffle(unseen).slice(0, Math.min(requestedSize, unseen.length));
-
-      if (filtered.length < requestedSize) {
-        document.getElementById("bankStatus").textContent =
-          `Upozorenje: u bazi je ${filtered.length} pitanja (traženo ${requestedSize})`;
-      } else {
-        document.getElementById("bankStatus").textContent = `Aktivna baza: ${bank.length} pitanja`;
-      }
-
       currentIndex = 0;
       score = 0;
       correctCount = 0;
@@ -428,14 +418,16 @@
       document.getElementById("timerBadge").textContent = `${QUESTION_TIME.toFixed(1)}s`;
       document.getElementById("timerFill").style.width = "100%";
 
+      const mixedOpts = shuffle(item.opts.map((txt, origIdx) => ({ txt, origIdx })));
+      item._mixedAns = mixedOpts.findIndex(o => o.origIdx === item.ans);
       const box = document.getElementById("optionsBox");
       box.innerHTML = "";
-      item.opts.forEach((txt, idx) => {
+      mixedOpts.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "opt";
         btn.dataset.idx = String(idx);
-        btn.textContent = txt;
+        btn.textContent = opt.txt;
         btn.onclick = () => selectAnswer(idx);
         box.appendChild(btn);
       });
@@ -462,12 +454,13 @@
 
     function revealCorrect(chosenIdx) {
       const item = pool[currentIndex];
+      const targetAns = typeof item._mixedAns === "number" ? item._mixedAns : item.ans;
       const buttons = [...document.querySelectorAll("#optionsBox .opt")];
       buttons.forEach(b => {
         const idx = Number(b.dataset.idx);
         b.disabled = true;
-        if (idx === item.ans) b.classList.add("correct");
-        if (idx === chosenIdx && idx !== item.ans) b.classList.add("wrong");
+        if (idx === targetAns) b.classList.add("correct");
+        if (idx === chosenIdx && idx !== targetAns) b.classList.add("wrong");
       });
       if (item.explanation) {
         const ex = document.getElementById("explainBox");
@@ -483,10 +476,10 @@
       const item = pool[currentIndex];
       revealCorrect(idx);
 
-      if (idx === item.ans) {
+      const targetAns = typeof item._mixedAns === "number" ? item._mixedAns : item.ans;
+      if (idx === targetAns) {
         correctCount += 1;
-        const speedBonus = Math.round(timeLeft * 5);
-        score += 100 + speedBonus;
+        score += 2;
         document.getElementById("scoreBadge").textContent = `Bodovi: ${score}`;
       }
       autoNextTimer = setTimeout(nextQuestion, 1800);
@@ -500,11 +493,12 @@
     }
 
     function finishRound() {
+      const maxScore = pool.length * 2;
       const acc = Math.round((correctCount / Math.max(1, pool.length)) * 100);
       let medal = "Bronzana medalja";
-      let desc = "Dobar početak — ponovi lekcije u sekciji Učenje o islamu.";
-      if (acc >= 80) { medal = "Zlatna medalja"; desc = "Odlično znanje!"; }
-      else if (acc >= 55) { medal = "Srebrna medalja"; desc = "Vrlo dobar rezultat, nastavi tako."; }
+      let desc = `Dobar početak (${score}/${maxScore} bodova) — ponovi lekcije u sekciji Učenje o islamu.`;
+      if (acc >= 80) { medal = "Zlatna medalja"; desc = `Odlično znanje! Osvojeno ${score}/${maxScore} bodova.`; }
+      else if (acc >= 55) { medal = "Srebrna medalja"; desc = `Vrlo dobar rezultat (${score}/${maxScore} bodova), nastavi tako.`; }
 
       const stats = getStats();
       stats.games += 1;
@@ -539,19 +533,16 @@
       });
       const list = document.getElementById("learnList");
       list.innerHTML = "";
-      filtered.slice(0, 150).forEach(item => {
+      filtered.slice(0, 200).forEach(item => {
         const div = document.createElement("div");
         div.className = "item";
-
         const title = document.createElement("strong");
         title.textContent = item.q;
         div.appendChild(title);
-
         const ans = document.createElement("div");
         ans.className = "ans";
         ans.textContent = `Tačan odgovor: ${item.opts[item.ans] || ""}`;
         div.appendChild(ans);
-
         if (item.explanation) {
           const exp = document.createElement("div");
           exp.className = "exp";
@@ -608,7 +599,8 @@
       usedFifty = true;
       document.getElementById("lifelineBtn").disabled = true;
       const item = pool[currentIndex];
-      const wrongBtns = [...document.querySelectorAll("#optionsBox .opt")].filter(b => Number(b.dataset.idx) !== item.ans);
+      const targetAns = typeof item._mixedAns === "number" ? item._mixedAns : item.ans;
+      const wrongBtns = [...document.querySelectorAll("#optionsBox .opt")].filter(b => Number(b.dataset.idx) !== targetAns);
       shuffle(wrongBtns).slice(0, 2).forEach(b => { b.disabled = true; b.style.visibility = "hidden"; });
     };
 
@@ -624,12 +616,14 @@
     };
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => reg.update()).catch(() => {});
     }
 
     (async () => {
       bank = await loadBank();
-      document.getElementById("bankStatus").textContent = `Aktivna baza: ${bank.length} pitanja`;
+      document.getElementById("bankStatus").textContent = bank.length
+        ? `Aktivna baza: ${bank.length} pitanja`
+        : "Greška: questions.json nije pronađen";
       populateCategories();
     })();
   </script>
