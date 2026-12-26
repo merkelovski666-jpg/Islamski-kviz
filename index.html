@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071312" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Islamski Kviz" />
@@ -28,10 +29,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
-      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
     }
     .app {
       width: 100%;
@@ -43,7 +44,7 @@
       border-radius: 22px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      margin: 14px 0;
+      margin-top: 8px;
     }
     header {
       display: flex;
@@ -245,16 +246,23 @@
   </div>
 
   <script>
-    const QUESTION_TIME = 20; // 20 sekundi po pitanju
-    const SEEN_KEY = "ik_seen_ids_v2";
-    const STATS_KEY = "ik_stats_v2";
+    const QUESTION_TIME = 20;
+    const SEEN_KEY = "ik_seen_ids_v3";
+    const STATS_KEY = "ik_stats_v3";
 
     const FALLBACK_BANK = [
       { id: 1, category: "Temelji islama", q: "Koji je prvi stub islama?", opts: ["Zekat", "Šehadet", "Namaz", "Hadž"], ans: 1, explanation: "Šehadet je svjedočenje da nema drugog boga osim Allaha i da je Muhammed Allahov poslanik." },
       { id: 2, category: "Kur'an", q: "Koliko ima sura u Kur'anu?", opts: ["112", "113", "114", "115"], ans: 2, explanation: "Kur'an sadrži 114 sura, počevši od El-Fatihe do En-Nas." },
-      { id: 3, category: "Kur'an", q: "U kojem mjesecu je počela objava Kur'ana?", opts: ["Šaban", "Ramazan", "Muharrem", "Redžeb"], ans: 1, explanation: "Objava Kur'ana je počela u mjesecu ramazanu, u noći Lejletul-Kadr." },
-      { id: 4, category: "Namaz", q: "Koji namaz ima najviše rekata farza?", opts: ["Sabah", "Akšam", "Jacija", "Podne"], ans: 2, explanation: "Podne, ikindija i jacija imaju po 4 rekata farza; u ovom pitanju tačan odgovor je jacija." },
-      { id: 5, category: "Sira", q: "Gdje je rođen poslanik Muhammed, a.s.?", opts: ["Medina", "Mekka", "Taif", "Kuds"], ans: 1, explanation: "Poslanik Muhammed, a.s., rođen je u Mekki." }
+      { id: 3, category: "Kur'an", q: "U kojem mjesecu je počela objava Kur'ana?", opts: ["Šaban", "Ramazan", "Muharrem", "Redžeb"], ans: 1, explanation: "Objava Kur'ana počela je u mjesecu ramazanu, u noći Lejletul-Kadr." },
+      { id: 4, category: "Namaz", q: "Koliko rekata farza ima jacija-namaz?", opts: ["2", "3", "4", "5"], ans: 2, explanation: "Jacija-namaz ima 4 rekata farza." },
+      { id: 5, category: "Sira", q: "Gdje je rođen poslanik Muhammed, a.s.?", opts: ["Medina", "Mekka", "Taif", "Kuds"], ans: 1, explanation: "Poslanik Muhammed, a.s., rođen je u Mekki." },
+      { id: 6, category: "Temelji islama", q: "Koliko ima islamskih šarta?", opts: ["4", "5", "6", "7"], ans: 1, explanation: "Islamskih šarta je 5: šehadet, namaz, post, zekat i hadž." },
+      { id: 7, category: "Temelji islama", q: "Koliko ima imanskih šarta?", opts: ["4", "5", "6", "7"], ans: 2, explanation: "Imanskih šarta ima 6." },
+      { id: 8, category: "Kur'an", q: "Koja je najduža sura u Kur'anu?", opts: ["Ali Imran", "El-Bekare", "En-Nisa", "El-Maide"], ans: 1, explanation: "El-Bekare je najduža sura sa 286 ajeta." },
+      { id: 9, category: "Kur'an", q: "Koja je prva sura u Mushafu?", opts: ["El-Ihlas", "El-Bekare", "El-Fatiha", "El-Felek"], ans: 2, explanation: "El-Fatiha je prva sura kojom počinje Kur'an." },
+      { id: 10, category: "Namaz", q: "Koji je prvi dnevni namaz?", opts: ["Podne", "Sabah", "Ikindija", "Akšam"], ans: 1, explanation: "Sabah-namaz je prvi od pet propisanih dnevnih namaza." },
+      { id: 11, category: "Namaz", q: "Koliko rekata farza ima akšam-namaz?", opts: ["2", "3", "4", "5"], ans: 1, explanation: "Akšam-namaz ima 3 rekata farza." },
+      { id: 12, category: "Sira", q: "U koji grad je izvršena Hidžra?", opts: ["Mekka", "Medina", "Taif", "Damask"], ans: 1, explanation: "Hidžra je preseljenje muslimana iz Mekke u Medinu." }
     ];
 
     let bank = [];
@@ -320,12 +328,25 @@
       try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch {}
     }
 
+    function isValidQuestion(item) {
+      return (
+        item &&
+        typeof item.q === "string" &&
+        Array.isArray(item.opts) &&
+        item.opts.length >= 2 &&
+        typeof item.ans === "number" &&
+        item.ans >= 0 &&
+        item.ans < item.opts.length
+      );
+    }
+
     async function loadBank() {
       try {
         const res = await fetch("./questions.json", { cache: "no-store" });
         if (!res.ok) throw new Error("no json");
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) return data;
+        const valid = Array.isArray(data) ? data.filter(isValidQuestion) : [];
+        if (valid.length > 0) return valid;
       } catch {}
       return FALLBACK_BANK;
     }
@@ -334,11 +355,16 @@
       const cats = [...new Set(bank.map(x => x.category || "Opšte"))].sort();
       ["categorySelect", "learnCategory"].forEach(id => {
         const sel = document.getElementById(id);
-        sel.innerHTML = `<option value="sve">Sve kategorije</option>`;
+        sel.innerHTML = "";
+        const allOpt = document.createElement("option");
+        allOpt.value = "sve";
+        allOpt.textContent = `Sve kategorije (${bank.length})`;
+        sel.appendChild(allOpt);
         cats.forEach(c => {
+          const count = bank.filter(x => (x.category || "Opšte") === c).length;
           const opt = document.createElement("option");
           opt.value = c;
-          opt.textContent = c;
+          opt.textContent = `${c} (${count})`;
           sel.appendChild(opt);
         });
       });
@@ -346,15 +372,33 @@
 
     function startQuiz() {
       const cat = document.getElementById("categorySelect").value;
-      const size = Number(document.getElementById("roundSizeSelect").value) || 10;
-      const filtered = cat === "sve" ? bank : bank.filter(x => (x.category || "Opšte") === cat);
+      const requestedSize = Number(document.getElementById("roundSizeSelect").value) || 10;
+      const filtered = cat === "sve"
+        ? bank
+        : bank.filter(x => (x.category || "Opšte") === cat);
+
+      if (!filtered.length) {
+        alert("Nema pitanja za izabranu kategoriju.");
+        return;
+      }
 
       const seen = getSeen();
-      const unseen = filtered.filter(x => !seen.has(x.id));
-      const source = unseen.length >= Math.min(size, filtered.length) ? unseen : filtered;
+      let unseen = filtered.filter(x => !seen.has(x.id));
 
-      pool = shuffle(source).slice(0, Math.min(size, source.length));
-      if (!pool.length) return;
+      if (unseen.length < Math.min(requestedSize, filtered.length)) {
+        filtered.forEach(item => seen.delete(item.id));
+        saveSeen(seen);
+        unseen = [...filtered];
+      }
+
+      pool = shuffle(unseen).slice(0, Math.min(requestedSize, unseen.length));
+
+      if (filtered.length < requestedSize) {
+        document.getElementById("bankStatus").textContent =
+          `Upozorenje: u bazi je ${filtered.length} pitanja (traženo ${requestedSize})`;
+      } else {
+        document.getElementById("bankStatus").textContent = `Aktivna baza: ${bank.length} pitanja`;
+      }
 
       currentIndex = 0;
       score = 0;
@@ -381,6 +425,8 @@
       document.getElementById("qCounter").textContent = `${currentIndex + 1} / ${pool.length}`;
       document.getElementById("qCat").textContent = item.category || "Opšte";
       document.getElementById("questionText").textContent = item.q;
+      document.getElementById("timerBadge").textContent = `${QUESTION_TIME.toFixed(1)}s`;
+      document.getElementById("timerFill").style.width = "100%";
 
       const box = document.getElementById("optionsBox");
       box.innerHTML = "";
@@ -496,11 +542,22 @@
       filtered.slice(0, 150).forEach(item => {
         const div = document.createElement("div");
         div.className = "item";
-        div.innerHTML = `
-          <strong>${item.q}</strong>
-          <div class="ans">Tačan odgovor: ${item.opts[item.ans] || ""}</div>
-          <div class="exp">${item.explanation || ""}</div>
-        `;
+
+        const title = document.createElement("strong");
+        title.textContent = item.q;
+        div.appendChild(title);
+
+        const ans = document.createElement("div");
+        ans.className = "ans";
+        ans.textContent = `Tačan odgovor: ${item.opts[item.ans] || ""}`;
+        div.appendChild(ans);
+
+        if (item.explanation) {
+          const exp = document.createElement("div");
+          exp.className = "exp";
+          exp.textContent = item.explanation;
+          div.appendChild(exp);
+        }
         list.appendChild(div);
       });
     }
@@ -514,13 +571,28 @@
       document.getElementById("statAcc").textContent = `${acc}%`;
 
       const h = document.getElementById("historyList");
-      h.innerHTML = s.history.length
-        ? ""
-        : `<div class="item"><div class="exp">Još nema odigranih rundi.</div></div>`;
+      h.innerHTML = "";
+      if (!s.history.length) {
+        const empty = document.createElement("div");
+        empty.className = "item";
+        const exp = document.createElement("div");
+        exp.className = "exp";
+        exp.textContent = "Još nema odigranih rundi.";
+        empty.appendChild(exp);
+        h.appendChild(empty);
+        return;
+      }
+
       s.history.forEach(r => {
         const div = document.createElement("div");
         div.className = "item";
-        div.innerHTML = `<strong>${r.score} bodova (${r.correct}/${r.total} • ${r.acc}%)</strong><div class="exp">${r.date}</div>`;
+        const title = document.createElement("strong");
+        title.textContent = `${r.score} bodova (${r.correct}/${r.total} • ${r.acc}%)`;
+        const date = document.createElement("div");
+        date.className = "exp";
+        date.textContent = r.date;
+        div.appendChild(title);
+        div.appendChild(date);
         h.appendChild(div);
       });
     }
