@@ -1,7 +1,7 @@
 {
   "name": "Put Islama",
   "short_name": "Put Islama",
-  "description": "Edukativna aplikacija Put Islama: kviz do 30 pitanja, 1200 pitanja i sekcija za učenje o islamu.",
+  "description": "Edukativna aplikacija Put Islama: kviz do 30 pitanja po rundi (2 boda po pitanju), baza pitanja i učenje o islamu.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,6 +10,7 @@
   "theme_color": "#0d3b29",
   "orientation": "portrait",
   "lang": "bs",
+  "categories": ["education", "books"],
   "icons": [
     {
       "src": "./icon-192.png",
