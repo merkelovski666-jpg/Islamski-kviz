@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071312" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Islamski Kviz" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Islamski Kviz</title>
   <style>
     :root {
@@ -16,58 +21,82 @@
       --danger: #ef4444;
       --gold: #f59e0b;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
-      display: grid;
-      place-items: center;
-      padding: 16px;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
-    .card {
+    .app {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin: 14px 0;
     }
-    .top {
+    header {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.2px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #052e16; border: 0; }
+    .btn.gold { background: var(--gold); color: #2b1700; border: 0; }
+    .btn.danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; color: var(--muted); }
+    select, input[type="search"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 18, 0.85);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .badge {
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       background: rgba(255,255,255,0.1);
       border: 1px solid var(--border);
       font-size: 13px;
     }
-    .timer-bar {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-    .timer-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
-      transition: width 0.1s linear;
-    }
-    h2 { margin: 0 0 16px; font-size: 20px; line-height: 1.4; }
-    .options { display: grid; gap: 10px; }
+    .timer-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 14px; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.1s linear; }
+    h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.4; }
     .opt {
       text-align: left;
       padding: 13px 15px;
@@ -77,74 +106,162 @@
       color: var(--text);
       font-size: 15px;
       cursor: pointer;
+      width: 100%;
     }
-    .opt:disabled { opacity: 0.55; cursor: default; }
     .opt.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--accent); }
     .opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      margin-top: 16px;
-    }
-    .btn {
-      padding: 10px 16px;
+    .note {
+      margin-top: 12px;
+      padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.14);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 14px;
+      line-height: 1.45;
     }
-    .btn.primary { background: var(--accent); color: #052e16; border: 0; }
-    .hidden { display: none; }
-    .meta { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .list { display: grid; gap: 10px; max-height: 55vh; overflow: auto; padding-right: 4px; }
+    .item {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+    }
+    .item strong { display: block; margin-bottom: 6px; }
+    .item .ans { color: var(--accent); font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .item .exp { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .stat-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div id="quizView">
-      <div class="top">
-        <span class="badge" id="qCounter">Pitanje 1 / 10</span>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand">Islamski Kviz</div>
+        <div class="subtitle" id="bankStatus">Učitavanje baze...</div>
+      </div>
+      <button class="btn" id="homeBtn" style="width:auto;padding:8px 14px;" type="button">Meni</button>
+    </header>
+
+    <!-- GLAVNI MENI -->
+    <section id="menuScreen" class="screen active">
+      <h2>Dobro došao</h2>
+      <p class="subtitle" style="margin-top:0;margin-bottom:14px;">Izaberi kategoriju, broj pitanja ili uđi u sekciju za učenje i rezultate.</p>
+
+      <div class="field">
+        <label for="categorySelect">Kategorija</label>
+        <select id="categorySelect">
+          <option value="sve">Sve kategorije</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="roundSizeSelect">Broj pitanja u kvizu (20 sekundi po pitanju)</label>
+        <select id="roundSizeSelect">
+          <option value="10" selected>10 pitanja</option>
+          <option value="20">20 pitanja</option>
+          <option value="30">30 pitanja</option>
+        </select>
+      </div>
+
+      <div class="grid">
+        <button class="btn primary" id="startQuizBtn" type="button">Pokreni Kviz</button>
+        <button class="btn gold" id="openLearnBtn" type="button">Učenje o islamu (baza pitanja i odgovora)</button>
+        <button class="btn" id="openResultsBtn" type="button">Rezultati i statistika</button>
+      </div>
+    </section>
+
+    <!-- KVIZ -->
+    <section id="quizScreen" class="screen">
+      <div class="badges">
+        <span class="badge" id="qCounter">1 / 10</span>
+        <span class="badge" id="qCat">Kategorija</span>
         <span class="badge" id="scoreBadge">Bodovi: 0</span>
-        <span class="badge" id="timerBadge">10.0s</span>
+        <span class="badge" id="timerBadge">20.0s</span>
       </div>
       <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <h2 id="questionText">Učitavanje...</h2>
-      <div class="options" id="optionsBox"></div>
+      <h2 id="questionText"></h2>
+      <div class="grid" id="optionsBox"></div>
+      <div id="explainBox" class="note hidden"></div>
       <div class="actions">
         <button class="btn" id="lifelineBtn" type="button">50 / 50</button>
         <button class="btn primary" id="nextBtn" type="button">Sljedeće</button>
       </div>
-      <div class="meta" id="bankInfo"></div>
-    </div>
+    </section>
 
-    <div id="endView" class="hidden">
-      <h2>Kraj runde</h2>
-      <p id="finalScore"></p>
-      <p id="medalText"></p>
-      <button class="btn primary" id="restartBtn" type="button">Igraj ponovo</button>
-    </div>
+    <!-- KRAJ RUNDE -->
+    <section id="endScreen" class="screen">
+      <h2>Runda završena</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="stat-card"><div class="stat-num" id="finalScore">0</div><div class="subtitle">Ukupno bodova</div></div>
+        <div class="stat-card"><div class="stat-num" id="finalAcc">0%</div><div class="subtitle">Tačnost</div></div>
+      </div>
+      <div class="item" style="margin-bottom:14px;">
+        <strong id="medalTitle">Nagrada</strong>
+        <div class="exp" id="medalDesc"></div>
+      </div>
+      <div class="grid">
+        <button class="btn primary" id="playAgainBtn" type="button">Igraj ponovo</button>
+        <button class="btn" id="backToMenuFromEnd" type="button">Nazad na meni</button>
+      </div>
+    </section>
+
+    <!-- UČENJE O ISLAMU -->
+    <section id="learnScreen" class="screen">
+      <h2>Učenje o islamu</h2>
+      <div class="field">
+        <label for="learnCategory">Filtriraj po kategoriji</label>
+        <select id="learnCategory">
+          <option value="sve">Sve kategorije</option>
+        </select>
+      </div>
+      <div class="field">
+        <input id="learnSearch" type="search" placeholder="Pretraži pitanje ili odgovor..." />
+      </div>
+      <div class="list" id="learnList"></div>
+    </section>
+
+    <!-- REZULTATI -->
+    <section id="resultsScreen" class="screen">
+      <h2>Rezultati i statistika</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="stat-card"><div class="stat-num" id="statGames">0</div><div class="subtitle">Odigranih rundi</div></div>
+        <div class="stat-card"><div class="stat-num" id="statBest">0</div><div class="subtitle">Najbolji rezultat</div></div>
+        <div class="stat-card"><div class="stat-num" id="statAnswered">0</div><div class="subtitle">Odgovorenih pitanja</div></div>
+        <div class="stat-card"><div class="stat-num" id="statAcc">0%</div><div class="subtitle">Prosječna tačnost</div></div>
+      </div>
+      <div class="list" id="historyList" style="margin-bottom:14px;"></div>
+      <button class="btn danger" id="resetStatsBtn" type="button">Obriši statistiku i resetuj viđena pitanja</button>
+    </section>
   </div>
 
   <script>
-    const QUESTION_TIME = 10; // sekundi po pitanju
-    const ROUND_SIZE = 10;
-    const STORAGE_KEY = "islamski_kviz_seen_ids_v1";
+    const QUESTION_TIME = 20; // 20 sekundi po pitanju
+    const SEEN_KEY = "ik_seen_ids_v2";
+    const STATS_KEY = "ik_stats_v2";
 
-    // Zamijeni ili dopuni sa svojim eksternim JSON fajlom (questions.json)
     const FALLBACK_BANK = [
-      { id: 1, q: "Koji je prvi stub islama?", opts: ["Zekat", "Šehadet", "Namaz", "Hadž"], ans: 1 },
-      { id: 2, q: "Koliko ima ajeta u suri El-Fatiha (uključujući Bismillu po većini uleme)?", opts: ["5", "6", "7", "8"], ans: 2 },
-      { id: 3, q: "U kojem mjesecu je počela objava Kur'ana?", opts: ["Šaban", "Ramazan", "Muharrem", "Redžeb"], ans: 1 },
-      { id: 4, q: "Koji namaz ima najviše rekata farza?", opts: ["Sabah", "Akšam", "Jacija", "Podne"], ans: 2 },
-      { id: 5, q: "Ko se naziva 'Sedžetul-Kur'an' / najduža sura?", opts: ["El-Bekare", "Ali Imran", "En-Nisa", "El-Maide"], ans: 0 }
+      { id: 1, category: "Temelji islama", q: "Koji je prvi stub islama?", opts: ["Zekat", "Šehadet", "Namaz", "Hadž"], ans: 1, explanation: "Šehadet je svjedočenje da nema drugog boga osim Allaha i da je Muhammed Allahov poslanik." },
+      { id: 2, category: "Kur'an", q: "Koliko ima sura u Kur'anu?", opts: ["112", "113", "114", "115"], ans: 2, explanation: "Kur'an sadrži 114 sura, počevši od El-Fatihe do En-Nas." },
+      { id: 3, category: "Kur'an", q: "U kojem mjesecu je počela objava Kur'ana?", opts: ["Šaban", "Ramazan", "Muharrem", "Redžeb"], ans: 1, explanation: "Objava Kur'ana je počela u mjesecu ramazanu, u noći Lejletul-Kadr." },
+      { id: 4, category: "Namaz", q: "Koji namaz ima najviše rekata farza?", opts: ["Sabah", "Akšam", "Jacija", "Podne"], ans: 2, explanation: "Podne, ikindija i jacija imaju po 4 rekata farza; u ovom pitanju tačan odgovor je jacija." },
+      { id: 5, category: "Sira", q: "Gdje je rođen poslanik Muhammed, a.s.?", opts: ["Medina", "Mekka", "Taif", "Kuds"], ans: 1, explanation: "Poslanik Muhammed, a.s., rođen je u Mekki." }
     ];
 
+    let bank = [];
     let pool = [];
     let currentIndex = 0;
     let score = 0;
+    let correctCount = 0;
     let usedFifty = false;
     let locked = false;
     let timeLeft = QUESTION_TIME;
@@ -152,17 +269,19 @@
     let lastTick = 0;
     let autoNextTimer = null;
 
-    const qCounter = document.getElementById("qCounter");
-    const scoreBadge = document.getElementById("scoreBadge");
-    const timerBadge = document.getElementById("timerBadge");
-    const timerFill = document.getElementById("timerFill");
-    const questionText = document.getElementById("questionText");
-    const optionsBox = document.getElementById("optionsBox");
-    const lifelineBtn = document.getElementById("lifelineBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const bankInfo = document.getElementById("bankInfo");
-    const quizView = document.getElementById("quizView");
-    const endView = document.getElementById("endView");
+    const screens = {
+      menu: document.getElementById("menuScreen"),
+      quiz: document.getElementById("quizScreen"),
+      end: document.getElementById("endScreen"),
+      learn: document.getElementById("learnScreen"),
+      results: document.getElementById("resultsScreen")
+    };
+
+    function showScreen(name) {
+      stopTimers();
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
 
     function shuffle(arr) {
       const a = [...arr];
@@ -173,26 +292,6 @@
       return a;
     }
 
-    async function loadBank() {
-      try {
-        const res = await fetch("./questions.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("No external bank");
-        const data = await res.json();
-        if (Array.isArray(data) && data.length >= ROUND_SIZE) return data;
-      } catch (_) {}
-      return FALLBACK_BANK;
-    }
-
-    function getSeenIds() {
-      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
-      catch (_) { return new Set(); }
-    }
-
-    function saveSeenIds(ids) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids].slice(-2000))); }
-      catch (_) {}
-    }
-
     function stopTimers() {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
@@ -200,19 +299,68 @@
       autoNextTimer = null;
     }
 
-    function startRound(bank) {
-      stopTimers();
-      const seen = getSeenIds();
-      const unseen = bank.filter(item => !seen.has(item.id));
-      const source = unseen.length >= ROUND_SIZE ? unseen : bank;
-      pool = shuffle(source).slice(0, Math.min(ROUND_SIZE, source.length));
+    function getSeen() {
+      try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); }
+      catch { return new Set(); }
+    }
+    function saveSeen(set) {
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-3000))); } catch {}
+    }
+
+    function getStats() {
+      try {
+        return JSON.parse(localStorage.getItem(STATS_KEY)) || {
+          games: 0, bestScore: 0, totalAnswered: 0, totalCorrect: 0, history: []
+        };
+      } catch {
+        return { games: 0, bestScore: 0, totalAnswered: 0, totalCorrect: 0, history: [] };
+      }
+    }
+    function saveStats(s) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch {}
+    }
+
+    async function loadBank() {
+      try {
+        const res = await fetch("./questions.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("no json");
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) return data;
+      } catch {}
+      return FALLBACK_BANK;
+    }
+
+    function populateCategories() {
+      const cats = [...new Set(bank.map(x => x.category || "Opšte"))].sort();
+      ["categorySelect", "learnCategory"].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = `<option value="sve">Sve kategorije</option>`;
+        cats.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function startQuiz() {
+      const cat = document.getElementById("categorySelect").value;
+      const size = Number(document.getElementById("roundSizeSelect").value) || 10;
+      const filtered = cat === "sve" ? bank : bank.filter(x => (x.category || "Opšte") === cat);
+
+      const seen = getSeen();
+      const unseen = filtered.filter(x => !seen.has(x.id));
+      const source = unseen.length >= Math.min(size, filtered.length) ? unseen : filtered;
+
+      pool = shuffle(source).slice(0, Math.min(size, source.length));
+      if (!pool.length) return;
 
       currentIndex = 0;
       score = 0;
-      scoreBadge.textContent = "Bodovi: 0";
-      bankInfo.textContent = `Učitana baza: ${bank.length} pitanja (rotacija bez ponavljanja aktivna)`;
-      endView.classList.add("hidden");
-      quizView.classList.remove("hidden");
+      correctCount = 0;
+      document.getElementById("scoreBadge").textContent = "Bodovi: 0";
+      showScreen("quiz");
       renderQuestion();
     }
 
@@ -220,19 +368,22 @@
       stopTimers();
       locked = false;
       usedFifty = false;
-      lifelineBtn.disabled = false;
+      document.getElementById("lifelineBtn").disabled = false;
+      document.getElementById("explainBox").classList.add("hidden");
       timeLeft = QUESTION_TIME;
       lastTick = performance.now();
 
       const item = pool[currentIndex];
-      const seen = getSeenIds();
+      const seen = getSeen();
       seen.add(item.id);
-      saveSeenIds(seen);
+      saveSeen(seen);
 
-      qCounter.textContent = `Pitanje ${currentIndex + 1} / ${pool.length}`;
-      questionText.textContent = item.q;
-      optionsBox.innerHTML = "";
+      document.getElementById("qCounter").textContent = `${currentIndex + 1} / ${pool.length}`;
+      document.getElementById("qCat").textContent = item.category || "Opšte";
+      document.getElementById("questionText").textContent = item.q;
 
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
       item.opts.forEach((txt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -240,7 +391,7 @@
         btn.dataset.idx = String(idx);
         btn.textContent = txt;
         btn.onclick = () => selectAnswer(idx);
-        optionsBox.appendChild(btn);
+        box.appendChild(btn);
       });
 
       rafId = requestAnimationFrame(tickTimer);
@@ -251,12 +402,12 @@
       lastTick = now;
       if (!locked) {
         timeLeft = Math.max(0, timeLeft - dt);
-        timerBadge.textContent = `${timeLeft.toFixed(1)}s`;
-        timerFill.style.width = `${(timeLeft / QUESTION_TIME) * 100}%`;
+        document.getElementById("timerBadge").textContent = `${timeLeft.toFixed(1)}s`;
+        document.getElementById("timerFill").style.width = `${(timeLeft / QUESTION_TIME) * 100}%`;
         if (timeLeft <= 0) {
           locked = true;
           revealCorrect(-1);
-          autoNextTimer = setTimeout(nextQuestion, 1400);
+          autoNextTimer = setTimeout(nextQuestion, 1800);
           return;
         }
       }
@@ -265,71 +416,149 @@
 
     function revealCorrect(chosenIdx) {
       const item = pool[currentIndex];
-      const buttons = [...optionsBox.querySelectorAll(".opt")];
-      buttons.forEach((b) => {
+      const buttons = [...document.querySelectorAll("#optionsBox .opt")];
+      buttons.forEach(b => {
         const idx = Number(b.dataset.idx);
         b.disabled = true;
         if (idx === item.ans) b.classList.add("correct");
         if (idx === chosenIdx && idx !== item.ans) b.classList.add("wrong");
       });
+      if (item.explanation) {
+        const ex = document.getElementById("explainBox");
+        ex.textContent = item.explanation;
+        ex.classList.remove("hidden");
+      }
     }
 
     function selectAnswer(idx) {
       if (locked) return;
       locked = true;
       stopTimers();
-
       const item = pool[currentIndex];
       revealCorrect(idx);
 
       if (idx === item.ans) {
-        const speedBonus = Math.round(timeLeft * 10); // bonus za brzinu
+        correctCount += 1;
+        const speedBonus = Math.round(timeLeft * 5);
         score += 100 + speedBonus;
-        scoreBadge.textContent = `Bodovi: ${score}`;
+        document.getElementById("scoreBadge").textContent = `Bodovi: ${score}`;
       }
-      autoNextTimer = setTimeout(nextQuestion, 1200);
+      autoNextTimer = setTimeout(nextQuestion, 1800);
     }
-
-    lifelineBtn.onclick = () => {
-      if (locked || usedFifty) return;
-      usedFifty = true;
-      lifelineBtn.disabled = true;
-      const item = pool[currentIndex];
-      const wrongBtns = [...optionsBox.querySelectorAll(".opt")].filter(
-        b => Number(b.dataset.idx) !== item.ans
-      );
-      shuffle(wrongBtns).slice(0, 2).forEach(b => { b.disabled = true; b.style.visibility = "hidden"; });
-    };
 
     function nextQuestion() {
       stopTimers();
       currentIndex += 1;
-      if (currentIndex < pool.length) {
-        renderQuestion();
-      } else {
-        finishRound();
-      }
+      if (currentIndex < pool.length) renderQuestion();
+      else finishRound();
     }
 
     function finishRound() {
-      quizView.classList.add("hidden");
-      endView.classList.remove("hidden");
-      const maxPts = pool.length * 200;
-      const ratio = score / Math.max(1, maxPts);
+      const acc = Math.round((correctCount / Math.max(1, pool.length)) * 100);
       let medal = "Bronzana medalja";
-      if (ratio >= 0.75) medal = "Zlatna medalja";
-      else if (ratio >= 0.45) medal = "Srebrna medalja";
+      let desc = "Dobar početak — ponovi lekcije u sekciji Učenje o islamu.";
+      if (acc >= 80) { medal = "Zlatna medalja"; desc = "Odlično znanje!"; }
+      else if (acc >= 55) { medal = "Srebrna medalja"; desc = "Vrlo dobar rezultat, nastavi tako."; }
 
-      document.getElementById("finalScore").textContent = `Ukupno bodova: ${score}`;
-      document.getElementById("medalText").textContent = `Nagrada: ${medal}`;
+      const stats = getStats();
+      stats.games += 1;
+      stats.bestScore = Math.max(stats.bestScore, score);
+      stats.totalAnswered += pool.length;
+      stats.totalCorrect += correctCount;
+      stats.history.unshift({
+        date: new Date().toLocaleString("bs-BA"),
+        score,
+        correct: correctCount,
+        total: pool.length,
+        acc
+      });
+      stats.history = stats.history.slice(0, 20);
+      saveStats(stats);
+
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalAcc").textContent = `${acc}%`;
+      document.getElementById("medalTitle").textContent = medal;
+      document.getElementById("medalDesc").textContent = desc;
+      showScreen("end");
     }
 
-    nextBtn.onclick = nextQuestion;
-    document.getElementById("restartBtn").onclick = async () => startRound(await loadBank());
+    function renderLearn() {
+      const cat = document.getElementById("learnCategory").value;
+      const q = document.getElementById("learnSearch").value.trim().toLowerCase();
+      const filtered = bank.filter(item => {
+        const matchCat = cat === "sve" || (item.category || "Opšte") === cat;
+        const text = `${item.q} ${item.opts[item.ans] || ""} ${item.explanation || ""}`.toLowerCase();
+        const matchQ = !q || text.includes(q);
+        return matchCat && matchQ;
+      });
+      const list = document.getElementById("learnList");
+      list.innerHTML = "";
+      filtered.slice(0, 150).forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <strong>${item.q}</strong>
+          <div class="ans">Tačan odgovor: ${item.opts[item.ans] || ""}</div>
+          <div class="exp">${item.explanation || ""}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderResults() {
+      const s = getStats();
+      const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
+      document.getElementById("statGames").textContent = s.games;
+      document.getElementById("statBest").textContent = s.bestScore;
+      document.getElementById("statAnswered").textContent = s.totalAnswered;
+      document.getElementById("statAcc").textContent = `${acc}%`;
+
+      const h = document.getElementById("historyList");
+      h.innerHTML = s.history.length
+        ? ""
+        : `<div class="item"><div class="exp">Još nema odigranih rundi.</div></div>`;
+      s.history.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `<strong>${r.score} bodova (${r.correct}/${r.total} • ${r.acc}%)</strong><div class="exp">${r.date}</div>`;
+        h.appendChild(div);
+      });
+    }
+
+    document.getElementById("homeBtn").onclick = () => showScreen("menu");
+    document.getElementById("startQuizBtn").onclick = startQuiz;
+    document.getElementById("playAgainBtn").onclick = startQuiz;
+    document.getElementById("backToMenuFromEnd").onclick = () => showScreen("menu");
+    document.getElementById("nextBtn").onclick = nextQuestion;
+
+    document.getElementById("lifelineBtn").onclick = () => {
+      if (locked || usedFifty) return;
+      usedFifty = true;
+      document.getElementById("lifelineBtn").disabled = true;
+      const item = pool[currentIndex];
+      const wrongBtns = [...document.querySelectorAll("#optionsBox .opt")].filter(b => Number(b.dataset.idx) !== item.ans);
+      shuffle(wrongBtns).slice(0, 2).forEach(b => { b.disabled = true; b.style.visibility = "hidden"; });
+    };
+
+    document.getElementById("openLearnBtn").onclick = () => { renderLearn(); showScreen("learn"); };
+    document.getElementById("learnCategory").onchange = renderLearn;
+    document.getElementById("learnSearch").oninput = renderLearn;
+
+    document.getElementById("openResultsBtn").onclick = () => { renderResults(); showScreen("results"); };
+    document.getElementById("resetStatsBtn").onclick = () => {
+      localStorage.removeItem(STATS_KEY);
+      localStorage.removeItem(SEEN_KEY);
+      renderResults();
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
 
     (async () => {
-      const bank = await loadBank();
-      startRound(bank);
+      bank = await loadBank();
+      document.getElementById("bankStatus").textContent = `Aktivna baza: ${bank.length} pitanja`;
+      populateCategories();
     })();
   </script>
 </body>
